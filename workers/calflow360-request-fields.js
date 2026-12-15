@@ -49,7 +49,12 @@ export default {
     }
     const page = new Response(response.body, { status: response.status, headers });
     const clearPlaceholder = { element(element) { element.removeAttribute("placeholder"); } };
-    return new HTMLRewriter().on('input[name="shop"]', clearPlaceholder)
+    const staffLink = '<a class="calflow-staff-link" href="/dashboard/" aria-label="Staff dashboard">Staff<span class="calflow-staff-long"> dashboard</span></a>';
+    return new HTMLRewriter()
+      .on("head", { element(element) { element.append('<style>.calflow-staff-link{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:650;white-space:nowrap}.nav-in>.calflow-staff-link{margin-left:auto;margin-right:12px}.nav-in>.btn{flex-shrink:0}@media(max-width:520px){.nav-in>.calflow-staff-link{margin-right:6px;font-size:12px}.nav-in .calflow-staff-long{display:none}}</style>', {html:true}); } })
+      .on("header.nav .nav-in > button", { element(element) { element.before(staffLink, {html:true}); } })
+      .on("footer .foot-col a[onclick]", { element(element) { if ((element.getAttribute("onclick") || "").includes("go('request')")) element.after('<a href="/dashboard/">Staff dashboard</a>', {html:true}); } })
+      .on('input[name="shop"]', clearPlaceholder)
       .on('input[name="year"]', clearPlaceholder).on('input[name="make"]', clearPlaceholder)
       .on('input[name="model"]', clearPlaceholder).transform(page);
   }
